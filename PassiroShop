@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Arbre du Courage : Analyse Interactive & IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sahel: {
+                            sand: '#fdf6e3',
+                            dust: '#e6d2b5',
+                            earth: '#8c6b4a',
+                            sun: '#d97706',
+                            life: '#0d9488',
+                            dark: '#433422'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdf6e3;
+            color: #433422;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #d97706;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sahel-sun selection:text-white">
+
+    <!-- Header Section -->
+    <header class="bg-sahel-earth text-sahel-sand py-12 px-4 shadow-lg">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="font-serif text-4xl md:text-5xl font-bold mb-4">L'Arbre du Courage</h1>
+            <p class="text-xl md:text-2xl font-light opacity-90 italic">Le Voyage de Kouamé vers la Renaissance</p>
+            <div class="mt-8 max-w-2xl mx-auto text-sm md:text-base opacity-80 leading-relaxed">
+                Une exploration interactive d'un conte africain augmentée par l'IA ✨. Découvrez comment la sagesse de Kouamé peut éclairer vos propres défis modernes.
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-16">
+
+        <!-- Section 1: IA Oracle Integration -->
+        <section id="ai-oracle" class="bg-white rounded-2xl shadow-2xl p-6 md:p-10 border-2 border-sahel-sun/30">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-3xl font-serif font-bold text-sahel-dark mb-4">✨ L'Oracle de la Sagesse</h2>
+                <p class="text-gray-600 mb-8">
+                    Confiez un défi personnel à l'Oracle. En utilisant l'intelligence de Gemini et la philosophie du conte, nous vous proposerons une perspective nouvelle.
+                </p>
+                <div class="relative mb-6">
+                    <textarea id="userChallenge" rows="3" 
+                        class="w-full p-4 rounded-xl border-2 border-sahel-dust focus:border-sahel-sun outline-none transition-all resize-none"
+                        placeholder="Ex: Je me sens bloqué dans ma carrière..."></textarea>
+                </div>
+                <button id="askOracleBtn" class="bg-sahel-dark text-white px-8 py-3 rounded-full font-bold hover:bg-black transition-all shadow-lg flex items-center justify-center mx-auto space-x-2">
+                    <span>✨ Consulter Kouamé</span>
+                    <div id="oracleLoader" class="loader hidden ml-2"></div>
+                </button>
+                <div id="oracleResponse" class="mt-8 p-6 bg-sahel-sand rounded-xl text-left hidden fade-in border border-sahel-dust">
+                    <div class="flex items-start space-x-4">
+                        <span class="text-3xl">🌿</span>
+                        <div id="responseText" class="text-gray-800 leading-relaxed italic"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Narrative Engine -->
+        <section id="narrative-engine" class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-sahel-dust p-4 border-b border-sahel-earth/20 flex flex-wrap justify-between items-center gap-4">
+                <h2 class="text-xl font-bold text-sahel-dark flex items-center">
+                    <span class="bg-sahel-dark text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-sm">1</span>
+                    Le Voyage Interactif
+                </h2>
+                <div class="flex space-x-2">
+                    <button id="prevBtn" class="px-4 py-2 rounded-lg bg-white text-sahel-earth font-semibold hover:bg-sahel-sand transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Précédent</button>
+                    <button id="nextBtn" class="px-4 py-2 rounded-lg bg-sahel-sun text-white font-semibold hover:bg-orange-600 transition-colors shadow-md">Suivant</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+                <div class="p-8 md:p-12 flex flex-col justify-center bg-sahel-sand/30 min-h-[400px]">
+                    <div id="story-content" class="fade-in">
+                        <span id="chapter-tag" class="text-xs font-bold tracking-widest text-sahel-sun uppercase mb-2 block">Chapitre 1</span>
+                        <h3 id="chapter-title" class="font-serif text-3xl font-bold text-sahel-dark mb-6">La Sécheresse</h3>
+                        <p id="chapter-text" class="text-lg leading-loose text-gray-800 font-serif">
+                            Au cœur du Sahel, les puits se sont taris...
+                        </p>
+                        <div id="chapter-quote" class="mt-8 p-4 bg-sahel-dust/50 rounded-r-lg border-l-4 border-sahel-dark italic text-sahel-dark font-medium">
+                            « La force n'est rien sans la patience, mon fils. »
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 md:p-12 bg-white flex flex-col justify-center items-center border-l border-gray-100">
+                    <div class="chart-container">
+                        <canvas id="narrativeChart"></canvas>
+                    </div>
+                    <p id="chart-caption" class="mt-4 text-center text-sm text-gray-500 italic">Visualisation de l'état du village.</p>
+                </div>
+            </div>
+            <div class="h-2 bg-gray-200 w-full">
+                <div id="progress-bar" class="h-full bg-sahel-sun transition-all duration-500" style="width: 20%"></div>
+            </div>
+        </section>
+
+        <!-- Section 3: Thematic Analysis -->
+        <section id="thematic-analysis" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-2xl shadow-lg">
+                <h3 class="text-2xl font-serif font-bold text-sahel-dark mb-6">✨ Analyse Symbolique (IA)</h3>
+                <div class="space-y-4">
+                    <button onclick="analyzeSymbol('L\'eau')" class="w-full text-left p-4 rounded-lg bg-sahel-sand hover:bg-sahel-dust transition-all flex justify-between items-center group">
+                        <span class="font-bold">💧 Le Symbole de l'Eau</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </button>
+                    <button onclick="analyzeSymbol('La Graine')" class="w-full text-left p-4 rounded-lg bg-sahel-sand hover:bg-sahel-dust transition-all flex justify-between items-center group">
+                        <span class="font-bold">🌱 La Graine Noire</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </button>
+                    <button onclick="analyzeSymbol('Le Chant')" class="w-full text-left p-4 rounded-lg bg-sahel-sand hover:bg-sahel-dust transition-all flex justify-between items-center group">
+                        <span class="font-bold">🎵 Le Chant de Kouamé</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </button>
+                </div>
+                <div id="symbolResult" class="mt-6 p-4 text-sm text-gray-700 bg-gray-50 rounded-lg hidden italic border-l-2 border-sahel-life"></div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg flex flex-col items-center">
+                <h3 class="text-2xl font-serif font-bold text-sahel-dark mb-6">Profil du Succès</h3>
+                <div class="chart-container w-full">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-sahel-dark text-sahel-dust py-12 text-center mt-12">
+        <div class="max-w-4xl mx-auto px-4">
+            <p class="font-serif italic mb-4">"Le silence est le jardin où fleurit la graine de l'avenir."</p>
+            <p class="text-xs opacity-50">&copy; 2024 Voyage de Kouamé - Expérience augmentée par Gemini 2.5</p>
+        </div>
+    </footer>
+
+    <script>
+        // API CONFIGURATION
+        const apiKey = ""; // Fournie au runtime
+
+        async function callGemini(prompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('Retry');
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "L'Oracle est silencieux pour le moment.";
+                } catch (e) {
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+            return "Une erreur s'est produite. La sagesse demande parfois de la patience.";
+        }
+
+        // --- ORACLE LOGIC ---
+        document.getElementById('askOracleBtn').addEventListener('click', async () => {
+            const challenge = document.getElementById('userChallenge').value;
+            if (!challenge.trim()) return;
+
+            const btn = document.getElementById('askOracleBtn');
+            const loader = document.getElementById('oracleLoader');
+            const responseDiv = document.getElementById('oracleResponse');
+            const responseText = document.getElementById('responseText');
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            
+            const systemPrompt = "Tu es Kouamé, le sage du conte de l'Arbre du Courage. Un villageois vient te demander conseil pour un défi moderne. Réponds avec empathie, en utilisant des métaphores liées à la sécheresse, aux racines, au vent et à la patience. Ta réponse doit être courte (3-4 phrases) et très inspirante en français.";
+            
+            const response = await callGemini(`Mon défi est le suivant : ${challenge}`, systemPrompt);
+            
+            responseText.innerText = response;
+            responseDiv.classList.remove('hidden');
+            loader.classList.add('hidden');
+            btn.disabled = false;
+        });
+
+        // --- SYMBOL ANALYSIS ---
+        async function analyzeSymbol(symbol) {
+            const resultDiv = document.getElementById('symbolResult');
+            resultDiv.innerText = "Interprétation de l'Oracle...";
+            resultDiv.classList.remove('hidden');
+
+            const systemPrompt = "Explique brièvement la signification symbolique de cet élément dans un conte africain sur la persévérance. Réponds en une phrase percutante.";
+            const response = await callGemini(`Quelle est la symbolique de : ${symbol}`, systemPrompt);
+            resultDiv.innerText = response;
+        }
+
+        // --- DATA & CHARTS (Simplified from original for integration) ---
+        const storyData = [
+            { chapter: "1", title: "La Sécheresse", text: "Les puits sont vides. La force brute a échoué. Kouamé propose une autre voie.", data: [10, 15, 90], labels: ["Eau", "Vie", "Désespoir"], color: "#ef4444", type: 'bar' },
+            { chapter: "2", title: "La Marche", text: "Sept jours de silence. Kouamé écoute le cœur de la terre.", data: [80, 20, 40], labels: ["Foi", "Fatigue", "Énergie"], color: "#d97706", type: 'line' },
+            { chapter: "3", title: "Le Chant", text: "Trois jours devant un tronc mort. L'épreuve de la foi absolue.", data: [95, 5], labels: ["Patience", "Doute"], color: "#8c6b4a", type: 'doughnut' },
+            { chapter: "4", title: "La Graine", text: "La rosée perle. Une graine d'obsidienne tombe du tronc.", data: [100], labels: ["Potentiel"], color: "#0d9488", type: 'bar' },
+            { chapter: "5", title: "Renaissance", text: "L'arbre pousse. La pluie revient. Le village est sauvé.", data: [10, 50, 100], labels: ["Début", "Croissance", "Plénitude"], color: "#16a34a", type: 'line' }
+        ];
+
+        let currentStage = 0;
+        let chartInstance = null;
+
+        function updateUI() {
+            const d = storyData[currentStage];
+            document.getElementById('chapter-tag').innerText = `Chapitre ${d.chapter}`;
+            document.getElementById('chapter-title').innerText = d.title;
+            document.getElementById('chapter-text').innerText = d.text;
+            document.getElementById('progress-bar').style.width = `${(currentStage + 1) * 20}%`;
+            
+            document.getElementById('prevBtn').disabled = currentStage === 0;
+            document.getElementById('nextBtn').disabled = currentStage === 4;
+
+            if (chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('narrativeChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: d.type,
+                data: {
+                    labels: d.labels,
+                    datasets: [{
+                        data: d.data,
+                        backgroundColor: d.color,
+                        borderColor: d.color,
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => { currentStage++; updateUI(); });
+        document.getElementById('prevBtn').addEventListener('click', () => { currentStage--; updateUI(); });
+
+        // Radar Chart Init
+        new Chart(document.getElementById('comparisonChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Force', 'Vitesse', 'Écoute', 'Patience', 'Foi'],
+                datasets: [{ label: 'Kouamé', data: [20, 30, 100, 100, 90], borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.2)' }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
